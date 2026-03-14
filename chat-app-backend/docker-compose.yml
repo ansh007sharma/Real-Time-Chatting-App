@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:6
+    container_name: mongodb
+    restart: always
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: chatuser
+      MONGO_INITDB_ROOT_PASSWORD: chatpass
+    volumes:
+      - mongo_db:/data/db
+    networks:
+      - app-network
+
+  boot-app:
+    build:
+      context: .   # path where your Dockerfile is located
+      dockerfile: Dockerfile
+    container_name: chat-backend
+    restart: always
+    environment:
+     - SPRING_DATA_MONGODB_URI=mongodb://mongo:27017/chatapp
+    depends_on:
+      - mongo
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+
+volumes:
+  mongo_db:
+
+networks:
+  app-network:
+    driver: bridge
